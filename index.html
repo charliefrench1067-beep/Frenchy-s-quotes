@@ -1,0 +1,1280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Frenchy's Heating & Cooling | Quote Generator</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 0 0 90px 0;
+      font-family: Arial, Helvetica, sans-serif;
+      background: #081c1e;
+      color: #f3f7f7;
+    }
+    header {
+      background: #0d3b3e;
+      border-bottom: 3px solid #c86d3b;
+      padding: 12px 16px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    .hdr-row {
+      max-width: 920px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .hdr-title { font-size: 17px; font-weight: bold; color: #fff; }
+    .hdr-sub { font-size: 12px; color: #e08653; }
+    .status-pill {
+      background: #134e52;
+      border: 1px solid #2ea87e;
+      color: #b7f5de;
+      padding: 4px 10px;
+      border-radius: 14px;
+      font-size: 12px;
+      font-weight: bold;
+    }
+    .tabs {
+      max-width: 920px;
+      margin: 12px auto 0;
+      padding: 0 12px;
+      display: flex;
+      gap: 8px;
+    }
+    .tab-btn {
+      flex: 1;
+      padding: 10px 8px;
+      background: #0f2c2f;
+      color: #b8d0d2;
+      border: 1px solid #235358;
+      border-radius: 8px;
+      font-weight: bold;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: #c86d3b;
+      color: #fff;
+      border-color: #f4c095;
+    }
+    .wrap {
+      max-width: 920px;
+      margin: 12px auto;
+      padding: 0 12px;
+    }
+    .panel { display: none; }
+    .panel.active { display: block; }
+    .box {
+      background: #0f2c2f;
+      border: 1px solid #235358;
+      border-radius: 10px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+    .box-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid #235358;
+      padding-bottom: 8px;
+      margin-bottom: 12px;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .box-head h2 {
+      margin: 0;
+      font-size: 15px;
+      color: #e08653;
+    }
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .row-3 {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    @media (max-width: 650px) {
+      .row-2, .row-3 { grid-template-columns: 1fr; }
+    }
+    label {
+      display: block;
+      font-size: 12px;
+      color: #a7c2c4;
+      margin-bottom: 4px;
+      font-weight: bold;
+    }
+    input, select, textarea {
+      width: 100%;
+      padding: 9px 10px;
+      background: #072224;
+      color: #fff;
+      border: 1px solid #235358;
+      border-radius: 7px;
+      font-size: 14px;
+    }
+    textarea { min-height: 70px; }
+    button {
+      padding: 9px 13px;
+      border-radius: 7px;
+      border: 1px solid #3d757a;
+      background: #18575c;
+      color: #fff;
+      font-weight: bold;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    button.primary {
+      background: #c86d3b;
+      border-color: #f4c095;
+    }
+    button.danger {
+      background: #7d2525;
+      border-color: #d9534f;
+    }
+    button.sm {
+      padding: 6px 10px;
+      font-size: 12px;
+    }
+    .quick-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+    .quick-btn {
+      background: #13363a;
+      border: 1px solid #2e6d73;
+      color: #d8ecee;
+      padding: 7px 10px;
+      border-radius: 6px;
+      font-size: 12px;
+    }
+    .line-card {
+      background: #13363a;
+      border: 1px solid #296166;
+      border-left: 4px solid #c86d3b;
+      border-radius: 8px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+    }
+    .line-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      gap: 8px;
+    }
+    .line-grid {
+      display: grid;
+      grid-template-columns: 2.2fr 0.7fr 0.9fr 0.9fr;
+      gap: 8px;
+      align-items: end;
+    }
+    @media (max-width: 680px) {
+      .line-grid { grid-template-columns: 1fr 1fr; }
+    }
+    .totals-panel {
+      background: #072224;
+      border: 1px solid #296166;
+      border-radius: 8px;
+      padding: 12px 14px;
+      margin-top: 10px;
+    }
+    .tot-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 5px 0;
+      font-size: 14px;
+      border-bottom: 1px solid #13363a;
+    }
+    .tot-row.grand {
+      font-size: 18px;
+      font-weight: bold;
+      color: #f4c095;
+      border-bottom: none;
+      padding-top: 8px;
+    }
+    .bottom-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: #072224;
+      border-top: 2px solid #235358;
+      padding: 10px 12px;
+      z-index: 25;
+    }
+    .bottom-inner {
+      max-width: 920px;
+      margin: 0 auto;
+      display: flex;
+      gap: 8px;
+    }
+    .bottom-inner button { flex: 1; }
+    .modal-bg {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.85);
+      z-index: 50;
+      padding: 14px;
+      overflow-y: auto;
+    }
+    .modal-bg.open { display: block; }
+    .modal-box {
+      max-width: 820px;
+      margin: 0 auto;
+      background: #fff;
+      color: #162a2c;
+      border-radius: 8px;
+      overflow: hidden;
+    }
+    .modal-top {
+      background: #0d3b3e;
+      color: #fff;
+      padding: 10px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .q-banner {
+      background: #0d3b3e;
+      color: #fff;
+      padding: 16px 20px;
+      border-bottom: 4px solid #c86d3b;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .q-banner h2 { margin: 0 0 3px 0; font-size: 19px; color: #fff; }
+    .q-banner .sub { color: #f4c095; font-size: 12px; font-weight: bold; }
+    .q-sheet { padding: 20px; color: #1a2b2c; font-size: 12px; line-height: 1.4; }
+    .q-sec-hdr {
+      background: #0d3b3e;
+      color: #fff;
+      padding: 5px 10px;
+      font-weight: bold;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      border-left: 4px solid #c86d3b;
+      margin-top: 14px;
+    }
+    .q-tbl {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 11px;
+    }
+    .q-tbl th, .q-tbl td {
+      border: 1px solid #c5d4d5;
+      padding: 6px 8px;
+      text-align: left;
+    }
+    .q-tbl th {
+      background: #eef4f4;
+      color: #0d3b3e;
+      font-weight: bold;
+    }
+    .num { text-align: right !important; }
+    .arch-card {
+      background: #13363a;
+      border: 1px solid #296166;
+      border-radius: 8px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    #msgBar {
+      max-width: 920px;
+      margin: 8px auto 0;
+      padding: 0 12px;
+      font-size: 12px;
+      color: #8ce9c6;
+      min-height: 18px;
+    }
+    @media print {
+      header, .tabs, .wrap, .bottom-bar, .modal-top, #msgBar { display: none !important; }
+      .modal-bg { position: static; background: #fff; padding: 0; display: block !important; }
+      .modal-box { max-width: 100%; box-shadow: none; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="hdr-row">
+      <div>
+        <div class="hdr-title">Frenchy's Heating &amp; Cooling</div>
+        <div class="hdr-sub">Quote &amp; Estimate Generator</div>
+      </div>
+      <div id="bootBadge" class="status-pill">Quote v1 Ready</div>
+    </div>
+  </header>
+
+  <div id="msgBar"></div>
+
+  <div class="tabs">
+    <button type="button" id="tabBtnQuote" class="tab-btn active">New Quote</button>
+    <button type="button" id="tabBtnSaved" class="tab-btn">Saved Quotes (<span id="savedCount">0</span>)</button>
+    <button type="button" id="tabBtnRates" class="tab-btn">Price List &amp; Business</button>
+  </div>
+
+  <div class="wrap">
+    <div id="panelQuote" class="panel active">
+      <div class="box">
+        <div class="box-head">
+          <h2>1. Quote Header &amp; Client</h2>
+          <button type="button" id="resetBtn" class="sm">New Blank Quote</button>
+        </div>
+        <div class="row-3">
+          <div>
+            <label for="docType">Document Type</label>
+            <select id="docType">
+              <option value="QUOTATION">Quotation</option>
+              <option value="ESTIMATE">Estimate</option>
+              <option value="PROFORMA INVOICE">Proforma Invoice</option>
+            </select>
+          </div>
+          <div>
+            <label for="quoteNo">Quote Number</label>
+            <input type="text" id="quoteNo" />
+          </div>
+          <div>
+            <label for="quoteStatus">Status</label>
+            <select id="quoteStatus">
+              <option value="DRAFT">Draft</option>
+              <option value="SENT">Sent to Client</option>
+              <option value="ACCEPTED">Accepted</option>
+            </select>
+          </div>
+        </div>
+        <div class="row-3">
+          <div>
+            <label for="quoteDate">Quote Date</label>
+            <input type="date" id="quoteDate" />
+          </div>
+          <div>
+            <label for="validUntil">Valid Until (30 Days)</label>
+            <input type="date" id="validUntil" />
+          </div>
+          <div>
+            <label for="vatMode">VAT Treatment</label>
+            <select id="vatMode">
+              <option value="0">No VAT (0% - Not VAT Registered)</option>
+              <option value="20">Standard UK VAT (+20%)</option>
+            </select>
+          </div>
+        </div>
+        <div class="row-2">
+          <div>
+            <label for="clientName">Client / Organisation Name</label>
+            <input type="text" id="clientName" placeholder="e.g. St Mary's Care Home" />
+          </div>
+          <div>
+            <label for="clientContact">Contact Person / Phone / Email</label>
+            <input type="text" id="clientContact" placeholder="e.g. Sarah Jones - 07700 900111" />
+          </div>
+          <div>
+            <label for="siteAddr">Site / Property Address</label>
+            <input type="text" id="siteAddr" placeholder="e.g. 14 High Street, Ipswich, IP1 3AA" />
+          </div>
+          <div>
+            <label for="jobTitle">Job Reference / Summary</label>
+            <input type="text" id="jobTitle" placeholder="e.g. Commercial Boiler Service & Actuator Replacement" />
+          </div>
+        </div>
+      </div>
+
+      <div class="box">
+        <div class="box-head">
+          <h2>2. Quick-Add from Your Price List</h2>
+        </div>
+        <div id="quickButtons" class="quick-grid"></div>
+
+        <div class="box-head" style="margin-top:8px;">
+          <h2>3. Quote Line Items &amp; Materials Calculator</h2>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button type="button" id="addMatBtn" class="sm">+ Material (+20% Markup)</button>
+            <button type="button" id="addCustomBtn" class="primary sm">+ Custom Line</button>
+          </div>
+        </div>
+        <div id="linesContainer"></div>
+
+        <div class="totals-panel">
+          <div class="tot-row"><span>Labour &amp; Callouts Subtotal</span><span id="totLabour">£0.00</span></div>
+          <div class="tot-row"><span>Materials (inc. 20% Uplift)</span><span id="totMaterials">£0.00</span></div>
+          <div class="tot-row"><span>Travel &amp; Consumables</span><span id="totExtras">£0.00</span></div>
+          <div class="tot-row"><span>Net Subtotal</span><span id="totNet">£0.00</span></div>
+          <div class="tot-row"><span id="vatLabel">VAT (0%)</span><span id="totVat">£0.00</span></div>
+          <div class="tot-row grand"><span>Total Quote</span><span id="totGrand">£0.00</span></div>
+        </div>
+      </div>
+
+      <div class="box">
+        <div class="box-head">
+          <h2>4. Scope of Works &amp; Terms</h2>
+        </div>
+        <div style="margin-bottom:10px;">
+          <label for="scopeNotes">Scope of Works / Exclusions</label>
+          <textarea id="scopeNotes" placeholder="Describe work included, parts to be supplied, access requirements..."></textarea>
+        </div>
+        <div>
+          <label for="termsText">Payment &amp; Quote Terms</label>
+          <textarea id="termsText">Quote valid for 30 days from issue date. Materials include a standard 20% handling &amp; sourcing uplift. Out-of-hours emergency rates apply Mon-Fri 17:00-21:00 and Sat 08:00-14:00 (minimum 2 hours). Payment due within 14 days of completion.</textarea>
+        </div>
+      </div>
+    </div>
+
+    <div id="panelSaved" class="panel">
+      <div class="box">
+        <div class="box-head">
+          <h2>Saved Quotes</h2>
+        </div>
+        <div style="margin-bottom:10px;">
+          <input type="search" id="searchBox" placeholder="Search quote number, client, site..." />
+        </div>
+        <div id="savedContainer"></div>
+      </div>
+    </div>
+
+    <div id="panelRates" class="panel">
+      <div class="box">
+        <div class="box-head">
+          <h2>Your Standard Rate Card</h2>
+          <button type="button" id="saveRatesBtn" class="primary sm">Save Price List</button>
+        </div>
+        <p style="font-size:12px; color:#a7c2c4; margin-top:0;">Pre-loaded with your standard Frenchy's Heating &amp; Cooling pricing structure. Edit any rate below and click Save Price List.</p>
+        <div id="ratesEditor"></div>
+      </div>
+
+      <div class="box">
+        <div class="box-head">
+          <h2>Business Details (Shown on PDF)</h2>
+          <button type="button" id="saveBizBtn" class="primary sm">Save Business</button>
+        </div>
+        <div class="row-2">
+          <div>
+            <label for="bizName">Business Name</label>
+            <input type="text" id="bizName" value="Frenchy's Heating and Cooling" />
+          </div>
+          <div>
+            <label for="bizTag">Tagline / Accreditations</label>
+            <input type="text" id="bizTag" value="Gas Safe • LPG • OFTEC • Commercial & Domestic HVAC" />
+          </div>
+          <div>
+            <label for="bizReg">Gas Safe / OFTEC Numbers</label>
+            <input type="text" id="bizReg" placeholder="e.g. Gas Safe: 123456 | OFTEC: C12345" />
+          </div>
+          <div>
+            <label for="bizContact">Phone / Email / Area</label>
+            <input type="text" id="bizContact" placeholder="e.g. 07700 900000 | East Anglia & Essex" />
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="bottom-bar">
+    <div class="bottom-inner">
+      <button type="button" id="saveBtn">Save Quote</button>
+      <button type="button" id="previewBtn">Preview</button>
+      <button type="button" id="pdfBtn" class="primary">Download PDF</button>
+    </div>
+  </div>
+
+  <div id="modalBg" class="modal-bg">
+    <div class="modal-box">
+      <div class="modal-top">
+        <strong>Quote Preview</strong>
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button type="button" id="modalPdfBtn" class="primary sm">Download PDF</button>
+          <button type="button" id="modalPrintBtn" class="sm">Print</button>
+          <button type="button" id="modalCloseBtn" class="danger sm">Close</button>
+        </div>
+      </div>
+      <div id="previewArea"></div>
+    </div>
+  </div>
+
+  <script>
+    var DEFAULT_RATES = [
+      { id: "r_hour", code: "LAB-HR", name: "Pre-Booked Engineering Labour (Hourly)", cat: "labour", unit: "hr", rate: 85.00 },
+      { id: "r_day", code: "LAB-DAY", name: "Full Day Engineer Rate (8 hrs)", cat: "labour", unit: "day", rate: 500.00 },
+      { id: "r_ooh", code: "CALL-OOH", name: "Emergency Out-of-Hours Callout (First 2 Hours)", cat: "labour", unit: "callout", rate: 300.00 },
+      { id: "r_mile", code: "TRV-MI", name: "Travel Mileage Charge", cat: "extras", unit: "mile", rate: 0.80 },
+      { id: "r_cons", code: "CON-JOB", name: "Per-Job Consumables & Sundries", cat: "extras", unit: "job", rate: 25.00 },
+      { id: "r_cp12", code: "CERT-CP12", name: "CP12 Domestic Landlord Gas Safety Record", cat: "labour", unit: "cert", rate: 85.00 },
+      { id: "r_cp14", code: "CERT-CP14", name: "CP14 Commercial Gas Safety Inspection", cat: "labour", unit: "cert", rate: 250.00 },
+      { id: "r_serv", code: "SERV-BLR", name: "Annual Boiler / Heater Service & Flue Analysis", cat: "labour", unit: "unit", rate: 95.00 }
+    ];
+
+    var state = {
+      quoteId: null,
+      rates: [],
+      lines: [],
+      markupPct: 20,
+      previewQuote: null
+    };
+
+    function say(txt) {
+      var el = document.getElementById("msgBar");
+      if (el) el.textContent = txt;
+    }
+
+    function esc(s) {
+      return String(s == null ? "" : s)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function money(n) {
+      var v = Number(n);
+      if (!isFinite(v)) v = 0;
+      return "£" + v.toFixed(2);
+    }
+
+    function makeQuoteNo() {
+      var d = new Date();
+      return "FHC-Q-" + d.getFullYear() + "-" + String(Math.floor(1000 + Math.random() * 9000));
+    }
+
+    function todayIso() {
+      var d = new Date();
+      return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+    }
+
+    function plusDays(iso, days) {
+      if (!iso || iso.indexOf("-") === -1) return "";
+      var p = iso.split("-");
+      var dt = new Date(parseInt(p[0], 10), parseInt(p[1], 10) - 1, parseInt(p[2], 10));
+      dt.setDate(dt.getDate() + days);
+      return dt.getFullYear() + "-" + String(dt.getMonth() + 1).padStart(2, "0") + "-" + String(dt.getDate()).padStart(2, "0");
+    }
+
+    function loadRates() {
+      try {
+        var raw = localStorage.getItem("fhc_rates_v1");
+        if (raw) {
+          var parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.rates) && parsed.rates.length) {
+            state.rates = parsed.rates;
+            state.markupPct = isFinite(Number(parsed.markupPct)) ? Number(parsed.markupPct) : 20;
+            return;
+          }
+        }
+      } catch (e) {}
+      state.rates = JSON.parse(JSON.stringify(DEFAULT_RATES));
+      state.markupPct = 20;
+    }
+
+    function saveRates() {
+      try {
+        localStorage.setItem("fhc_rates_v1", JSON.stringify({
+          rates: state.rates,
+          markupPct: state.markupPct
+        }));
+      } catch (e) {}
+      renderQuickButtons();
+      renderRatesEditor();
+      recalcTotals();
+      say("Price list saved");
+    }
+
+    function renderQuickButtons() {
+      var host = document.getElementById("quickButtons");
+      if (!host) return;
+      var html = "";
+      for (var i = 0; i < state.rates.length; i++) {
+        var r = state.rates[i];
+        html += '<button type="button" class="quick-btn" onclick="addFromRate(' + i + ')">+ ' + esc(r.name) + ' (' + money(r.rate) + '/' + esc(r.unit) + ')</button>';
+      }
+      host.innerHTML = html;
+    }
+
+    function addFromRate(idx) {
+      var r = state.rates[idx];
+      if (!r) return;
+      state.lines.push({
+        cat: r.cat || "labour",
+        desc: r.name,
+        qty: 1,
+        unit: r.unit || "item",
+        costPrice: 0,
+        unitPrice: Number(r.rate) || 0,
+        isMaterial: false
+      });
+      renderLines();
+      say("Added: " + r.name);
+    }
+
+    function addMaterialLine() {
+      state.lines.push({
+        cat: "materials",
+        desc: "Supplied Part / Material",
+        qty: 1,
+        unit: "item",
+        costPrice: 50.00,
+        unitPrice: Number((50.00 * (1 + state.markupPct / 100)).toFixed(2)),
+        isMaterial: true
+      });
+      renderLines();
+      say("Added material line with +" + state.markupPct + "% uplift");
+    }
+
+    function addCustomLine() {
+      state.lines.push({
+        cat: "labour",
+        desc: "Custom Item / Service",
+        qty: 1,
+        unit: "item",
+        costPrice: 0,
+        unitPrice: 85.00,
+        isMaterial: false
+      });
+      renderLines();
+      say("Added custom line");
+    }
+
+    function removeLine(idx) {
+      state.lines.splice(idx, 1);
+      renderLines();
+      say("Line removed");
+    }
+
+    function updateLine(idx, field, val) {
+      var ln = state.lines[idx];
+      if (!ln) return;
+      if (field === "desc" || field === "unit" || field === "cat") {
+        ln[field] = val;
+      } else if (field === "qty") {
+        ln.qty = parseFloat(val) || 0;
+      } else if (field === "costPrice") {
+        ln.costPrice = parseFloat(val) || 0;
+        ln.unitPrice = Number((ln.costPrice * (1 + state.markupPct / 100)).toFixed(2));
+        var upEl = document.getElementById("up_" + idx);
+        if (upEl) upEl.value = ln.unitPrice.toFixed(2);
+      } else if (field === "unitPrice") {
+        ln.unitPrice = parseFloat(val) || 0;
+      }
+      var subEl = document.getElementById("sub_" + idx);
+      if (subEl) subEl.textContent = money(ln.qty * ln.unitPrice);
+      recalcTotals();
+    }
+
+    function renderLines() {
+      var host = document.getElementById("linesContainer");
+      if (!host) return;
+      if (!state.lines.length) {
+        host.innerHTML = '<p style="color:#a7c2c4;font-size:13px;">No items yet. Tap any quick-add button above or add a material/custom line.</p>';
+        recalcTotals();
+        return;
+      }
+      var html = "";
+      for (var i = 0; i < state.lines.length; i++) {
+        var ln = state.lines[i];
+        var lineTotal = (Number(ln.qty) || 0) * (Number(ln.unitPrice) || 0);
+        html += '<div class="line-card">';
+        html += '  <div class="line-top">';
+        html += '    <strong>#' + (i + 1) + (ln.isMaterial ? ' &bull; Material (+' + state.markupPct + '% Markup)' : ' &bull; ' + esc(ln.cat.toUpperCase())) + '</strong>';
+        html += '    <div><strong id="sub_' + i + '" style="color:#f4c095;margin-right:10px;">' + money(lineTotal) + '</strong><button type="button" class="sm danger" onclick="removeLine(' + i + ')">Remove</button></div>';
+        html += '  </div>';
+        html += '  <div class="line-grid">';
+        html += '    <div><label>Description</label><input type="text" value="' + esc(ln.desc) + '" oninput="updateLine(' + i + ',\'desc\',this.value)" /></div>';
+        html += '    <div><label>Qty (' + esc(ln.unit) + ')</label><input type="number" step="0.1" value="' + esc(ln.qty) + '" oninput="updateLine(' + i + ',\'qty\',this.value)" /></div>';
+        if (ln.isMaterial) {
+          html += '    <div><label>Trade Cost (£)</label><input type="number" step="0.01" value="' + esc(ln.costPrice) + '" oninput="updateLine(' + i + ',\'costPrice\',this.value)" /></div>';
+          html += '    <div><label>Client Price (+' + state.markupPct + '%)</label><input id="up_' + i + '" type="number" step="0.01" value="' + Number(ln.unitPrice).toFixed(2) + '" oninput="updateLine(' + i + ',\'unitPrice\',this.value)" /></div>';
+        } else {
+          html += '    <div><label>Category</label><select onchange="updateLine(' + i + ',\'cat\',this.value)"><option value="labour"' + (ln.cat === "labour" ? " selected" : "") + '>Labour</option><option value="materials"' + (ln.cat === "materials" ? " selected" : "") + '>Materials</option><option value="extras"' + (ln.cat === "extras" ? " selected" : "") + '>Travel/Consumables</option></select></div>';
+          html += '    <div><label>Unit Rate (£)</label><input id="up_' + i + '" type="number" step="0.01" value="' + Number(ln.unitPrice).toFixed(2) + '" oninput="updateLine(' + i + ',\'unitPrice\',this.value)" /></div>';
+        }
+        html += '  </div>';
+        html += '</div>';
+      }
+      host.innerHTML = html;
+      recalcTotals();
+    }
+
+    function calcTotalsObj() {
+      var labour = 0;
+      var materials = 0;
+      var extras = 0;
+      for (var i = 0; i < state.lines.length; i++) {
+        var ln = state.lines[i];
+        var amt = (Number(ln.qty) || 0) * (Number(ln.unitPrice) || 0);
+        if (ln.cat === "materials" || ln.isMaterial) materials += amt;
+        else if (ln.cat === "extras") extras += amt;
+        else labour += amt;
+      }
+      var net = labour + materials + extras;
+      var vatRate = parseFloat(document.getElementById("vatMode").value) || 0;
+      var vat = net * (vatRate / 100);
+      var grand = net + vat;
+      return {
+        labour: labour,
+        materials: materials,
+        extras: extras,
+        net: net,
+        vatRate: vatRate,
+        vat: vat,
+        grand: grand
+      };
+    }
+
+    function recalcTotals() {
+      var t = calcTotalsObj();
+      document.getElementById("totLabour").textContent = money(t.labour);
+      document.getElementById("totMaterials").textContent = money(t.materials);
+      document.getElementById("totExtras").textContent = money(t.extras);
+      document.getElementById("totNet").textContent = money(t.net);
+      document.getElementById("vatLabel").textContent = "VAT (" + t.vatRate + "%)";
+      document.getElementById("totVat").textContent = money(t.vat);
+      document.getElementById("totGrand").textContent = money(t.grand);
+    }
+
+    function renderRatesEditor() {
+      var host = document.getElementById("ratesEditor");
+      if (!host) return;
+      var html = '<div class="row-2" style="margin-bottom:12px;">';
+      html += '  <div><label>Default Materials Markup (%)</label><input type="number" step="1" value="' + esc(state.markupPct) + '" oninput="state.markupPct = parseFloat(this.value)||0" /></div>';
+      html += '  <div style="display:flex;align-items:flex-end;"><button type="button" class="sm" onclick="addRateItem()">+ Add Rate Item</button></div>';
+      html += '</div>';
+      for (var i = 0; i < state.rates.length; i++) {
+        var r = state.rates[i];
+        html += '<div class="line-card" style="padding:8px 10px;">';
+        html += '  <div class="line-grid">';
+        html += '    <div><label>Service / Item Name</label><input type="text" value="' + esc(r.name) + '" oninput="state.rates[' + i + '].name=this.value" /></div>';
+        html += '    <div><label>Unit</label><input type="text" value="' + esc(r.unit) + '" oninput="state.rates[' + i + '].unit=this.value" /></div>';
+        html += '    <div><label>Category</label><select onchange="state.rates[' + i + '].cat=this.value"><option value="labour"' + (r.cat === "labour" ? " selected" : "") + '>Labour</option><option value="extras"' + (r.cat === "extras" ? " selected" : "") + '>Travel/Consumables</option><option value="materials"' + (r.cat === "materials" ? " selected" : "") + '>Materials</option></select></div>';
+        html += '    <div><label>Rate (£)</label><input type="number" step="0.01" value="' + Number(r.rate).toFixed(2) + '" oninput="state.rates[' + i + '].rate=parseFloat(this.value)||0" /></div>';
+        html += '  </div>';
+        html += '</div>';
+      }
+      host.innerHTML = html;
+    }
+
+    function addRateItem() {
+      state.rates.push({
+        id: "r_" + Date.now(),
+        code: "CUSTOM",
+        name: "New Service Item",
+        cat: "labour",
+        unit: "job",
+        rate: 100.00
+      });
+      renderRatesEditor();
+    }
+
+    function loadSavedQuotes() {
+      try {
+        var raw = localStorage.getItem("fhc_quotes_v1");
+        var arr = raw ? JSON.parse(raw) : [];
+        return Array.isArray(arr) ? arr : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveQuotesList(arr) {
+      try {
+        localStorage.setItem("fhc_quotes_v1", JSON.stringify(arr));
+      } catch (e) {}
+      var cnt = document.getElementById("savedCount");
+      if (cnt) cnt.textContent = String(arr.length);
+    }
+
+    function gatherQuote() {
+      return {
+        id: state.quoteId || ("q_" + Date.now()),
+        docType: document.getElementById("docType").value,
+        quoteNo: document.getElementById("quoteNo").value,
+        quoteStatus: document.getElementById("quoteStatus").value,
+        quoteDate: document.getElementById("quoteDate").value,
+        validUntil: document.getElementById("validUntil").value,
+        vatMode: document.getElementById("vatMode").value,
+        clientName: document.getElementById("clientName").value,
+        clientContact: document.getElementById("clientContact").value,
+        siteAddr: document.getElementById("siteAddr").value,
+        jobTitle: document.getElementById("jobTitle").value,
+        scopeNotes: document.getElementById("scopeNotes").value,
+        termsText: document.getElementById("termsText").value,
+        bizName: document.getElementById("bizName").value,
+        bizTag: document.getElementById("bizTag").value,
+        bizReg: document.getElementById("bizReg").value,
+        bizContact: document.getElementById("bizContact").value,
+        lines: JSON.parse(JSON.stringify(state.lines)),
+        totals: calcTotalsObj()
+      };
+    }
+
+    function saveQuote() {
+      var q = gatherQuote();
+      state.quoteId = q.id;
+      var arr = loadSavedQuotes();
+      var idx = -1;
+      for (var i = 0; i < arr.length; i++) {
+        if (arr[i].id === q.id) { idx = i; break; }
+      }
+      if (idx >= 0) arr[idx] = q;
+      else arr.unshift(q);
+      saveQuotesList(arr);
+      renderSavedQuotes();
+      say("Saved " + q.quoteNo + " (" + money(q.totals.grand) + ")");
+      return q;
+    }
+
+    function renderSavedQuotes() {
+      var host = document.getElementById("savedContainer");
+      if (!host) return;
+      var arr = loadSavedQuotes();
+      var cnt = document.getElementById("savedCount");
+      if (cnt) cnt.textContent = String(arr.length);
+      var q = (document.getElementById("searchBox").value || "").toLowerCase().trim();
+      var html = "";
+      for (var i = 0; i < arr.length; i++) {
+        var item = arr[i];
+        var hay = ((item.quoteNo || "") + " " + (item.clientName || "") + " " + (item.siteAddr || "") + " " + (item.jobTitle || "")).toLowerCase();
+        if (q && hay.indexOf(q) === -1) continue;
+        html += '<div class="arch-card">';
+        html += '  <div><strong>' + esc(item.quoteNo) + '</strong> - ' + esc(item.clientName || "Unnamed Client") + ' <span style="color:#f4c095;font-weight:bold;">(' + money(item.totals ? item.totals.grand : 0) + ')</span><br/><small>' + esc(item.jobTitle || item.siteAddr || "") + ' | ' + esc(item.quoteDate || "") + '</small></div>';
+        html += '  <div><button type="button" class="sm" onclick="openQuote(\'' + esc(item.id) + '\')">Open</button> <button type="button" class="sm primary" onclick="pdfQuoteById(\'' + esc(item.id) + '\')">PDF</button> <button type="button" class="sm danger" onclick="delQuote(\'' + esc(item.id) + '\')">Del</button></div>';
+        html += '</div>';
+      }
+      host.innerHTML = html || "<p>No saved quotes yet.</p>";
+    }
+
+    function openQuote(id) {
+      var arr = loadSavedQuotes();
+      var q = null;
+      for (var i = 0; i < arr.length; i++) {
+        if (arr[i].id === id) { q = arr[i]; break; }
+      }
+      if (!q) return;
+      state.quoteId = q.id;
+      document.getElementById("docType").value = q.docType || "QUOTATION";
+      document.getElementById("quoteNo").value = q.quoteNo || "";
+      document.getElementById("quoteStatus").value = q.quoteStatus || "DRAFT";
+      document.getElementById("quoteDate").value = q.quoteDate || "";
+      document.getElementById("validUntil").value = q.validUntil || "";
+      document.getElementById("vatMode").value = q.vatMode || "0";
+      document.getElementById("clientName").value = q.clientName || "";
+      document.getElementById("clientContact").value = q.clientContact || "";
+      document.getElementById("siteAddr").value = q.siteAddr || "";
+      document.getElementById("jobTitle").value = q.jobTitle || "";
+      document.getElementById("scopeNotes").value = q.scopeNotes || "";
+      document.getElementById("termsText").value = q.termsText || "";
+      state.lines = q.lines || [];
+      renderLines();
+      showTab("panelQuote");
+      say("Loaded " + q.quoteNo);
+    }
+
+    function delQuote(id) {
+      var arr = loadSavedQuotes().filter(function (x) { return x.id !== id; });
+      saveQuotesList(arr);
+      renderSavedQuotes();
+      say("Deleted quote");
+    }
+
+    function pdfQuoteById(id) {
+      var arr = loadSavedQuotes();
+      for (var i = 0; i < arr.length; i++) {
+        if (arr[i].id === id) { buildQuotePdf(arr[i]); return; }
+      }
+    }
+
+    function openPreview(q) {
+      state.previewQuote = q;
+      var t = q.totals;
+      var html = '<div class="q-banner">';
+      html += '  <div>';
+      html += '    <h2>' + esc(q.bizName || "Frenchy's Heating and Cooling") + '</h2>';
+      html += '    <div class="sub">' + esc(q.bizTag || "") + '</div>';
+      html += '    <div style="font-size:11px;color:#cde0e1;margin-top:4px;">' + esc(q.bizReg || "") + (q.bizContact ? ' &bull; ' + esc(q.bizContact) : '') + '</div>';
+      html += '  </div>';
+      html += '  <div style="text-align:right;">';
+      html += '    <div style="font-size:15px;font-weight:bold;color:#f4c095;">' + esc(q.docType) + '</div>';
+      html += '    <div style="font-size:12px;font-weight:bold;">Ref: ' + esc(q.quoteNo) + '</div>';
+      html += '    <div style="font-size:11px;color:#cde0e1;">Date: ' + esc(q.quoteDate) + ' | Valid: ' + esc(q.validUntil) + '</div>';
+      html += '  </div>';
+      html += '</div>';
+
+      html += '<div class="q-sheet">';
+      html += '  <div class="q-sec-hdr" style="margin-top:0;">Client &amp; Site Details</div>';
+      html += '  <table class="q-tbl">';
+      html += '    <tr><th>Client / Organisation</th><td>' + esc(q.clientName || "-") + '</td><th>Contact</th><td>' + esc(q.clientContact || "-") + '</td></tr>';
+      html += '    <tr><th>Site Address</th><td colspan="3">' + esc(q.siteAddr || "-") + '</td></tr>';
+      html += '    <tr><th>Job Summary</th><td colspan="3"><strong>' + esc(q.jobTitle || "-") + '</strong></td></tr>';
+      html += '  </table>';
+
+      html += '  <div class="q-sec-hdr">Itemised Breakdown</div>';
+      html += '  <table class="q-tbl">';
+      html += '    <tr><th>#</th><th>Description</th><th class="num">Qty</th><th>Unit</th><th class="num">Unit Price</th><th class="num">Line Total</th></tr>';
+      for (var i = 0; i < q.lines.length; i++) {
+        var ln = q.lines[i];
+        var lt = (Number(ln.qty) || 0) * (Number(ln.unitPrice) || 0);
+        html += '    <tr>';
+        html += '      <td>' + (i + 1) + '</td>';
+        html += '      <td>' + esc(ln.desc) + '</td>';
+        html += '      <td class="num">' + esc(ln.qty) + '</td>';
+        html += '      <td>' + esc(ln.unit) + '</td>';
+        html += '      <td class="num">' + money(ln.unitPrice) + '</td>';
+        html += '      <td class="num"><strong>' + money(lt) + '</strong></td>';
+        html += '    </tr>';
+      }
+      html += '  </table>';
+
+      html += '  <table class="q-tbl" style="width:280px;margin-left:auto;margin-top:10px;">';
+      html += '    <tr><th>Labour &amp; Callouts</th><td class="num">' + money(t.labour) + '</td></tr>';
+      html += '    <tr><th>Materials (inc. 20%)</th><td class="num">' + money(t.materials) + '</td></tr>';
+      html += '    <tr><th>Travel &amp; Consumables</th><td class="num">' + money(t.extras) + '</td></tr>';
+      html += '    <tr><th>Net Subtotal</th><td class="num">' + money(t.net) + '</td></tr>';
+      html += '    <tr><th>VAT (' + t.vatRate + '%)</th><td class="num">' + money(t.vat) + '</td></tr>';
+      html += '    <tr style="background:#0d3b3e;color:#fff;"><th>TOTAL</th><td class="num"><strong>' + money(t.grand) + '</strong></td></tr>';
+      html += '  </table>';
+
+      if (q.scopeNotes) {
+        html += '  <div class="q-sec-hdr">Scope of Works</div>';
+        html += '  <div style="border:1px solid #c5d4d5;padding:8px;">' + esc(q.scopeNotes) + '</div>';
+      }
+      html += '  <div class="q-sec-hdr">Terms &amp; Conditions</div>';
+      html += '  <div style="border:1px solid #c5d4d5;padding:8px;font-size:11px;">' + esc(q.termsText) + '</div>';
+      html += '</div>';
+
+      document.getElementById("previewArea").innerHTML = html;
+      document.getElementById("modalBg").className = "modal-bg open";
+    }
+
+    function pdfSafe(str) {
+      var out = "";
+      var s = String(str == null ? "" : str).replace(/£/g, "GBP ");
+      for (var i = 0; i < s.length; i++) {
+        var ch = s.charAt(i);
+        var code = s.charCodeAt(i);
+        if (ch === "\\" || ch === "(" || ch === ")") out += "\\" + ch;
+        else if (code >= 32 && code <= 126) out += ch;
+        else out += " ";
+      }
+      return out;
+    }
+
+    function wrapText(text, maxChars) {
+      var words = String(text || "").split(/\s+/);
+      var lines = [];
+      var cur = "";
+      for (var i = 0; i < words.length; i++) {
+        var w = words[i];
+        if (!w) continue;
+        if (!cur) cur = w;
+        else if ((cur.length + 1 + w.length) <= maxChars) cur += " " + w;
+        else { lines.push(cur); cur = w; }
+      }
+      if (cur) lines.push(cur);
+      return lines.length ? lines : [""];
+    }
+
+    function buildQuotePdf(q) {
+      var nl = String.fromCharCode(10);
+      var ops = [];
+      var t = q.totals;
+
+      var TEAL = "0.051 0.231 0.243";
+      var COPPER = "0.784 0.427 0.231";
+      var SAND = "0.957 0.753 0.584";
+      var TINT = "0.933 0.957 0.957";
+      var BORDER = "0.75 0.82 0.82";
+      var DARK = "0.10 0.17 0.18";
+      var MUTED = "0.35 0.43 0.44";
+      var WHITE = "1 1 1";
+
+      function rectFill(x, y, w, h, rgb) {
+        ops.push("q " + rgb + " rg " + x.toFixed(1) + " " + y.toFixed(1) + " " + w.toFixed(1) + " " + h.toFixed(1) + " re f Q");
+      }
+      function rectStroke(x, y, w, h, rgb, lw) {
+        ops.push("q " + (lw || 0.7) + " w " + rgb + " RG " + x.toFixed(1) + " " + y.toFixed(1) + " " + w.toFixed(1) + " " + h.toFixed(1) + " re S Q");
+      }
+      function drawText(x, y, txt, size, bold, rgb) {
+        var font = bold ? "/F2" : "/F1";
+        ops.push("BT " + (rgb || DARK) + " rg " + font + " " + size + " Tf " + x.toFixed(1) + " " + y.toFixed(1) + " Td (" + pdfSafe(txt) + ") Tj ET");
+      }
+      function secHeader(yTop, title) {
+        rectFill(30, yTop - 18, 535, 18, TEAL);
+        rectFill(30, yTop - 18, 4, 18, COPPER);
+        drawText(40, yTop - 13, title.toUpperCase(), 8.5, true, WHITE);
+        return yTop - 18;
+      }
+
+      rectStroke(22, 22, 551, 798, BORDER, 0.8);
+
+      // Banner
+      rectFill(30, 742, 535, 70, TEAL);
+      rectFill(30, 738, 535, 4, COPPER);
+      drawText(42, 790, (q.bizName || "Frenchy's Heating and Cooling").slice(0, 42), 15, true, WHITE);
+      drawText(42, 774, (q.bizTag || "Gas Safe • LPG • OFTEC • Commercial & Domestic HVAC").slice(0, 62), 9, true, SAND);
+      drawText(42, 756, ((q.bizReg || "") + (q.bizContact ? " | " + q.bizContact : "")).slice(0, 82), 8, false, WHITE);
+
+      drawText(415, 792, (q.docType || "QUOTATION"), 12, true, SAND);
+      drawText(415, 777, "REF: " + (q.quoteNo || ""), 9, true, WHITE);
+      drawText(415, 763, "Date: " + (q.quoteDate || "") + " | Valid: " + (q.validUntil || ""), 7.5, false, WHITE);
+
+      var y = 728;
+      y = secHeader(y, "1. Client & Project Information");
+
+      var cRows = [
+        ["Client:", (q.clientName || "-").slice(0, 34), "Contact:", (q.clientContact || "-").slice(0, 32)],
+        ["Site Address:", (q.siteAddr || "-").slice(0, 74), "", ""],
+        ["Job Summary:", (q.jobTitle || "-").slice(0, 74), "", ""]
+      ];
+      for (var r = 0; r < cRows.length; r++) {
+        var rh = 18;
+        var ry = y - rh;
+        if (cRows[r][2] === "") {
+          rectFill(30, ry, 95, rh, TINT); rectStroke(30, ry, 95, rh, BORDER, 0.5);
+          rectStroke(125, ry, 440, rh, BORDER, 0.5);
+          drawText(36, ry + 6, cRows[r][0], 8, true, TEAL);
+          drawText(131, ry + 6, cRows[r][1], 8.5, (r === 2), DARK);
+        } else {
+          rectFill(30, ry, 95, rh, TINT); rectStroke(30, ry, 95, rh, BORDER, 0.5);
+          rectStroke(125, ry, 180, rh, BORDER, 0.5);
+          rectFill(305, ry, 80, rh, TINT); rectStroke(305, ry, 80, rh, BORDER, 0.5);
+          rectStroke(385, ry, 180, rh, BORDER, 0.5);
+          drawText(36, ry + 6, cRows[r][0], 8, true, TEAL);
+          drawText(131, ry + 6, cRows[r][1], 8.5, true, DARK);
+          drawText(311, ry + 6, cRows[r][2], 8, true, TEAL);
+          drawText(391, ry + 6, cRows[r][3], 8, false, DARK);
+        }
+        y = ry;
+      }
+
+      y -= 10;
+      y = secHeader(y, "2. Schedule of Works & Pricing");
+
+      var thH = 20;
+      rectFill(30, y - thH, 535, thH, TINT);
+      rectStroke(30, y - thH, 24, thH, BORDER, 0.5);
+      rectStroke(54, y - thH, 296, thH, BORDER, 0.5);
+      rectStroke(350, y - thH, 45, thH, BORDER, 0.5);
+      rectStroke(395, y - thH, 45, thH, BORDER, 0.5);
+      rectStroke(440, y - thH, 60, thH, BORDER, 0.5);
+      rectStroke(500, y - thH, 65, thH, BORDER, 0.5);
+
+      drawText(38, y - 13, "#", 8, true, TEAL);
+      drawText(60, y - 13, "Description", 8, true, TEAL);
+      drawText(358, y - 13, "Qty", 8, true, TEAL);
+      drawText(402, y - 13, "Unit", 8, true, TEAL);
+      drawText(446, y - 13, "Rate", 8, true, TEAL);
+      drawText(506, y - 13, "Total", 8, true, TEAL);
+      y -= thH;
+
+      var lines = q.lines || [];
+      for (var i = 0; i < lines.length; i++) {
+        if (y < 260) break;
+        var ln = lines[i];
+        var lh = 20;
+        var ly = y - lh;
+        var lt = (Number(ln.qty) || 0) * (Number(ln.unitPrice) || 0);
+        rectStroke(30, ly, 24, lh, BORDER, 0.5);
+        rectStroke(54, ly, 296, lh, BORDER, 0.5);
+        rectStroke(350, ly, 45, lh, BORDER, 0.5);
+        rectStroke(395, ly, 45, lh, BORDER, 0.5);
+        rectStroke(440, ly, 60, lh, BORDER, 0.5);
+        rectStroke(500, ly, 65, lh, BORDER, 0.5);
+
+        drawText(38, ly + 7, String(i + 1), 8, true, COPPER);
+        drawText(60, ly + 7, (ln.desc || "").slice(0, 56), 8, false, DARK);
+        drawText(358, ly + 7, String(ln.qty || 0), 8, false, DARK);
+        drawText(402, ly + 7, (ln.unit || "").slice(0, 8), 8, false, MUTED);
+        drawText(446, ly + 7, "GBP " + Number(ln.unitPrice || 0).toFixed(2), 8, false, DARK);
+        drawText(506, ly + 7, "GBP " + lt.toFixed(2), 8, true, DARK);
+        y = ly;
+      }
+
+      y -= 10;
+
+      // Totals Box on Right
+      var totRows = [
+        ["Labour & Callouts:", "GBP " + t.labour.toFixed(2)],
+        ["Materials (inc. 20%):", "GBP " + t.materials.toFixed(2)],
+        ["Travel & Consumables:", "GBP " + t.extras.toFixed(2)],
+        ["Net Subtotal:", "GBP " + t.net.toFixed(2)],
+        ["VAT (" + t.vatRate + "%):", "GBP " + t.vat.toFixed(2)]
+      ];
+      for (var tr = 0; tr < totRows.length; tr++) {
+        var trh = 17;
+        var tryY = y - trh;
+        rectFill(350, tryY, 130, trh, TINT);
+        rectStroke(350, tryY, 130, trh, BORDER, 0.5);
+        rectStroke(480, tryY, 85, trh, BORDER, 0.5);
+        drawText(356, tryY + 5, totRows[tr][0], 8, true, TEAL);
+        drawText(486, tryY + 5, totRows[tr][1], 8, false, DARK);
+        y = tryY;
+      }
+      var gH = 22;
+      var gY = y - gH;
+      rectFill(350, gY, 130, gH, TEAL);
+      rectFill(480, gY, 85, gH, COPPER);
+      drawText(356, gY + 7, "TOTAL QUOTE:", 9, true, WHITE);
+      drawText(486, gY + 7, "GBP " + t.grand.toFixed(2), 9.5, true, WHITE);
+      y = gY - 12;
+
+      // Scope & Terms
+      if (q.scopeNotes) {
+        y = secHeader(y, "3. Scope of Works");
+        var sLines = wrapText(q.scopeNotes, 95).slice(0, 4);
+        var sH = Math.max(32, sLines.length * 12 + 10);
+        var sY = y - sH;
+        rectStroke(30, sY, 535, sH, BORDER, 0.5);
+        for (var sl = 0; sl < sLines.length; sl++) {
+          drawText(36, sY + sH - 13 - (sl * 12), sLines[sl], 8, false, DARK);
+        }
+        y = sY - 8;
+      }
+
+      y = secHeader(y, "Terms & Conditions");
+      var tmLines = wrapText(q.termsText || "", 100).slice(0, 4);
+      var tmH = Math.max(36, tmLines.length * 11 + 10);
+      var tmY = y - tmH;
+      rectStroke(30, tmY, 535, tmH, BORDER, 0.5);
+      for (var tl = 0; tl < tmLines.length; tl++) {
+        drawText(36, tmY + tmH - 12 - (tl * 11), tmLines[tl], 7.5, false, MUTED);
+      }
+
+      // Footer
+      rectFill(30, 30, 535, 18, TINT);
+      drawText(38, 36, ((q.bizName || "Frenchy's Heating and Cooling") + " | Quote Ref: " + (q.quoteNo || "") + " | Thank you for your business").slice(0, 92), 7.5, false, MUTED);
+
+      var stream = ops.join(nl);
+      var objs = [
+        "1 0 obj << /Type /Catalog /Pages 2 0 R >> endobj",
+        "2 0 obj << /Type /Pages /Kids [3 0 R] /Count 1 >> endobj",
+        "3 0 obj << /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Contents 4 0 R /Resources << /Font << /F1 5 0 R /F2 6 0 R >> >> >> endobj",
+        "4 0 obj << /Length " + stream.length + " >> stream" + nl + stream + nl + "endstream endobj",
+        "5 0 obj << /Type /Font /Subtype /Type1 /BaseFont /Helvetica >> endobj",
+        "6 0 obj << /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >> endobj"
+      ];
+      var pdf = "%PDF-1.4" + nl;
+      var pos = [0];
+      for (var k = 0; k < objs.length; k++) {
+        pos.push(pdf.length);
+        pdf += objs[k] + nl;
+      }
+      var xref = pdf.length;
+      pdf += "xref" + nl + "0 " + (objs.length + 1) + nl + "0000000000 65535 f " + nl;
+      for (var m = 1; m < pos.length; m++) {
+        pdf += String(pos[m]).padStart(10, "0") + " 00000 n " + nl;
+      }
+      pdf += "trailer << /Size " + (objs.length + 1) + " /Root 1 0 R >>" + nl + "startxref" + nl + xref + nl + "%%EOF";
+
+      var blob = new Blob([pdf], { type: "application/pdf" });
+      var url = URL.createObjectURL(blob);
+      var link = document.createElement("a");
+      link.href = url;
+      link.download = "Frenchys-" + (q.quoteNo || "Quote") + ".pdf";
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      say("Downloaded " + link.download);
+    }
+
+    function showTab(panelId) {
+      var panels = ["panelQuote", "panelSaved", "panelRates"];
+      var btns = ["tabBtnQuote", "tabBtnSaved", "tabBtnRates"];
+      for (var i = 0; i < panels.length; i++) {
+        var p = document.getElementById(panels[i]);
+        var b = document.getElementById(btns[i]);
+        if (p) p.className = (panels[i] === panelId) ? "panel active" : "panel";
+        if (b) b.className = (panels[i] === panelId) ? "tab-btn active" : "tab-btn";
+      }
+      if (panelId === "panelSaved") renderSavedQuotes();
+    }
+
+    function resetQuote() {
+      state.quoteId = null;
+      document.getElementById("quoteNo").value = makeQuoteNo();
+      var td = todayIso();
+      document.getElementById("quoteDate").value = td;
+      document.getElementById("validUntil").value = plusDays(td, 30);
+      document.getElementById("clientName").value = "";
+      document.getElementById("clientContact").value = "";
+      document.getElementById("siteAddr").value = "";
+      document.getElementById("jobTitle").value = "";
+      document.getElementById("scopeNotes").value = "";
+      state.lines = [
+        { cat: "labour", desc: "Pre-Booked Engineering Labour (Hourly)", qty: 2, unit: "hr", costPrice: 0, unitPrice: 85.00, isMaterial: false },
+        { cat: "extras", desc: "Per-Job Consumables & Sundries", qty: 1, unit: "job", costPrice: 0, unitPrice: 25.00, isMaterial: false }
+      ];
+      renderLines();
+      say("New blank quote ready");
+    }
+
+    document.getElementById("tabBtnQuote").onclick = function () { showTab("panelQuote"); };
+    document.getElementById("tabBtnSaved").onclick = function () { showTab("panelSaved"); };
+    document.getElementById("tabBtnRates").onclick = function () { showTab("panelRates"); };
+    document.getElementById("resetBtn").onclick = resetQuote;
+    document.getElementById("addMatBtn").onclick = addMaterialLine;
+    document.getElementById("addCustomBtn").onclick = addCustomLine;
+    document.getElementById("vatMode").onchange = recalcTotals;
+    document.getElementById("quoteDate").onchange = function () {
+      document.getElementById("validUntil").value = plusDays(this.value, 30);
+    };
+    document.getElementById("saveBtn").onclick = saveQuote;
+    document.getElementById("previewBtn").onclick = function () { openPreview(gatherQuote()); };
+    document.getElementById("pdfBtn").onclick = function () { buildQuotePdf(saveQuote()); };
+    document.getElementById("modalPdfBtn").onclick = function () {
+      if (state.previewQuote) buildQuotePdf(state.previewQuote);
+    };
+    document.getElementById("modalPrintBtn").onclick = function () { window.print(); };
+    document.getElementById("modalCloseBtn").onclick = function () {
+      document.getElementById("modalBg").className = "modal-bg";
+    };
+    document.getElementById("searchBox").oninput = renderSavedQuotes;
+    document.getElementById("saveRatesBtn").onclick = saveRates;
+    document.getElementById("saveBizBtn").onclick = function () {
+      try {
+        localStorage.setItem("fhc_biz_v1", JSON.stringify({
+          bizName: document.getElementById("bizName").value,
+          bizTag: document.getElementById("bizTag").value,
+          bizReg: document.getElementById("bizReg").value,
+          bizContact: document.getElementById("bizContact").value
+        }));
+        say("Business details saved");
+      } catch (e) {}
+    };
+
+    try {
+      var savedBiz = JSON.parse(localStorage.getItem("fhc_biz_v1") || "{}");
+      if (savedBiz.bizName) document.getElementById("bizName").value = savedBiz.bizName;
+      if (savedBiz.bizTag) document.getElementById("bizTag").value = savedBiz.bizTag;
+      if (savedBiz.bizReg) document.getElementById("bizReg").value = savedBiz.bizReg;
+      if (savedBiz.bizContact) document.getElementById("bizContact").value = savedBiz.bizContact;
+    } catch (e) {}
+
+    loadRates();
+    renderQuickButtons();
+    renderRatesEditor();
+    resetQuote();
+    renderSavedQuotes();
+    say("Quote Generator Ready with your price list.");
+  </script>
+</body>
+</html>
